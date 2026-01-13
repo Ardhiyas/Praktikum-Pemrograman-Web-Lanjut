@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>List Activity</title>
+    <!-- Font Awesome CDN -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f2f2f2;
+        margin: 0;
+        padding: 0;
+      }
+
+      header {
+        background-color: #6c2bd9;
+        color: white;
+        padding: 1rem;
+        text-align: center;
+        font-size: 1.5rem;
+      }
+
+      .container {
+        max-width: 500px;
+        margin: 2rem auto;
+        background-color: white;
+        padding: 1.5rem;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      }
+
+      input[type="text"],
+      input[type="date"] {
+        width: 100%;
+        padding: 0.5rem;
+        margin-bottom: 1rem;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+      }
+
+      button {
+        background-color: #6c2bd9;
+        color: white;
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      .task {
+        background-color: #f9f9f9;
+        margin-top: 1rem;
+        padding: 1rem;
+        border-left: 5px solid #6c2bd9;
+        border-radius: 5px;
+      }
+
+      .task-actions {
+        margin-top: 0.5rem;
+      }
+
+      .task-actions button {
+        background: none;
+        border: none;
+        color: #6c2bd9;
+        cursor: pointer;
+        font-size: 1.2rem;
+        margin-right: 0.5rem;
+      }
+
+      h2 {
+        margin-top: 2rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>List Activity</header>
+    <div class="container">
+      <h3>Tambah yang harus dilakukan</h3>
+      <label for="activity">Masukkan hal yang akan dilakukan</label>
+      <input
+        type="text"
+        id="activity"
+        placeholder="Mengerjakan Project Akhir PWL"
+      />
+
+      <label for="date">Masukkan tanggal harus selesai</label>
+      <input type="date" id="date" />
+
+      <button onclick="addTask()">Submit</button>
+
+      <h2>Yang harus dilakukan</h2>
+      <div id="pendingTasks"></div>
+
+      <h2>Yang sudah dilakukan</h2>
+      <div id="completedTasks"></div>
+    </div>
+
+    <script>
+      function addTask() {
+        const activity = document.getElementById("activity").value;
+        const date = document.getElementById("date").value;
+        if (!activity || !date) return;
+
+        const taskDiv = document.createElement("div");
+        taskDiv.classList.add("task");
+
+        taskDiv.innerHTML = `
+        <div>${activity}</div>
+        <small>${date}</small>
+        <div class="task-actions">
+          <button title="Selesai" onclick="moveToCompleted(this)">
+            <i class="fas fa-check-circle"></i>
+          </button>
+        </div>
+      `;
+
+        document.getElementById("pendingTasks").appendChild(taskDiv);
+
+        // Reset input
+        document.getElementById("activity").value = "";
+        document.getElementById("date").value = "";
+      }
+
+      function moveToCompleted(button) {
+        const taskDiv = button.closest(".task");
+        const actionsDiv = taskDiv.querySelector(".task-actions");
+        actionsDiv.innerHTML = `
+        <button title="Kembalikan" onclick="moveToPending(this)">
+          <i class="fas fa-undo"></i>
+        </button>
+        <button title="Hapus" onclick="deleteTask(this)">
+          <i class="fas fa-trash-alt"></i>
+        </button>
+      `;
+        document.getElementById("completedTasks").appendChild(taskDiv);
+      }
+
+      function moveToPending(button) {
+        const taskDiv = button.closest(".task");
+        const actionsDiv = taskDiv.querySelector(".task-actions");
+        actionsDiv.innerHTML = `
+        <button title="Selesai" onclick="moveToCompleted(this)">
+          <i class="fas fa-check-circle"></i>
+        </button>
+      `;
+        document.getElementById("pendingTasks").appendChild(taskDiv);
+      }
+
+      function deleteTask(button) {
+        const taskDiv = button.closest(".task");
+        taskDiv.remove();
+      }
+    </script>
+  </body>
+</html>

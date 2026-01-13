@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow - Manajer Tugas Modern</title>
+    <!-- Font Awesome CDN -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #6a11cb;
+        --secondary: #2575fc;
+        --accent: #ff6b6b;
+        --light: #f8f9fa;
+        --dark: #212529;
+        --success: #28a745;
+        --warning: #ffc107;
+        --gray: #6c757d;
+        --light-gray: #e9ecef;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+        padding: 20px;
+        color: var(--dark);
+      }
+
+      header {
+        background: linear-gradient(to right, var(--primary), var(--secondary));
+        color: white;
+        padding: 1.5rem;
+        text-align: center;
+        font-size: 1.8rem;
+        border-radius: 12px;
+        margin: 0 auto 30px;
+        max-width: 800px;
+        box-shadow: 0 8px 20px rgba(106, 17, 203, 0.3);
+        position: relative;
+        overflow: hidden;
+      }
+
+      header::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.1) 0%,
+          rgba(255, 255, 255, 0) 70%
+        );
+        transform: rotate(30deg);
+      }
+
+      header h1 {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        background-color: white;
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .container::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(to right, var(--primary), var(--secondary));
+      }
+
+      .input-group {
+        background: var(--light);
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      }
+
+      .input-group h3 {
+        margin-bottom: 1rem;
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: var(--gray);
+      }
+
+      input[type="text"],
+      input[type="date"] {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        margin-bottom: 1.2rem;
+        border: 2px solid var(--light-gray);
+        border-radius: 8px;
+        font-family: "Poppins", sans-serif;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+      }
+
+      input[type="text"]:focus,
+      input[type="date"]:focus {
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(106, 17, 203, 0.1);
+      }
+
+      button {
+        background: linear-gradient(to right, var(--primary), var(--secondary));
+        color: white;
+        padding: 0.8rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-family: "Poppins", sans-serif;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(106, 17, 203, 0.2);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(106, 17, 203, 0.3);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      .tasks-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+      }
+
+      .tasks-column {
+        background: var(--light);
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      }
+
+      .tasks-column h2 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.8rem;
+        border-bottom: 2px solid var(--light-gray);
+        color: var(--dark);
+      }
+
+      .task {
+        background-color: white;
+        margin-top: 1rem;
+        padding: 1.2rem;
+        border-radius: 10px;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        animation: fadeIn 0.4s ease-out;
+      }
+
+      .task:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      }
+
+      .task::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 5px;
+        background: var(--primary);
+      }
+
+      .task.completed::before {
+        background: var(--success);
+      }
+
+      .task-title {
+        font-weight: 500;
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+        color: var(--dark);
+      }
+
+      .task-date {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+        color: var(--gray);
+        margin-bottom: 0.8rem;
+      }
+
+      .task-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 0.8rem;
+      }
+
+      .task-actions button {
+        padding: 0.5rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        background: var(--light-gray);
+        color: var(--gray);
+        box-shadow: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .task-actions button:hover {
+        transform: none;
+        box-shadow: none;
+      }
+
+      .task-actions .complete-btn {
+        background: var(--success);
+        color: white;
+      }
+
+      .task-actions .pending-btn {
+        background: var(--warning);
+        color: white;
+      }
+
+      .task-actions .delete-btn {
+        background: var(--accent);
+        color: white;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 2rem;
+        color: var(--gray);
+      }
+
+      .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        color: var(--light-gray);
+      }
+
+      .stats {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--light-gray);
+        color: var(--gray);
+        font-size: 0.9rem;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .priority {
+        display: inline-block;
+        padding: 0.2rem 0.5rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        margin-left: 10px;
+      }
+
+      .priority-high {
+        background-color: #ffebe6;
+        color: #cf1322;
+      }
+
+      .priority-medium {
+        background-color: #fff7e6;
+        color: #d46b08;
+      }
+
+      .priority-low {
+        background-color: #f6ffed;
+        color: #389e0d;
+      }
+
+      @media (max-width: 768px) {
+        .tasks-container {
+          grid-template-columns: 1fr;
+        }
+
+        header {
+          font-size: 1.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1><i class="fas fa-tasks"></i> TaskFlow - Manajer Tugas Modern</h1>
+    </header>
+
+    <div class="container">
+      <div class="input-group">
+        <h3><i class="fas fa-plus-circle"></i> Tambah Tugas Baru</h3>
+        <label for="activity">Apa yang perlu dilakukan?</label>
+        <input
+          type="text"
+          id="activity"
+          placeholder="Misal: Mengerjakan Project Akhir PWL"
+        />
+
+        <label for="date">Tanggal Deadline</label>
+        <input type="date" id="date" />
+
+        <label for="priority">Prioritas</label>
+        <select
+          id="priority"
+          style="
+            width: 100%;
+            padding: 0.8rem;
+            margin-bottom: 1.2rem;
+            border: 2px solid var(--light-gray);
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+          "
+        >
+          <option value="low">Rendah</option>
+          <option value="medium" selected>Sedang</option>
+          <option value="high">Tinggi</option>
+        </select>
+
+        <button onclick="addTask()">
+          <i class="fas fa-plus"></i> Tambah Tugas
+        </button>
+      </div>
+
+      <div class="tasks-container">
+        <div class="tasks-column">
+          <h2><i class="fas fa-list-alt"></i> Tugas Aktif</h2>
+          <div id="pendingTasks">
+            <div class="empty-state">
+              <i class="fas fa-clipboard-list"></i>
+              <p>Tidak ada tugas yang sedang berjalan</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tasks-column">
+          <h2><i class="fas fa-check-circle"></i> Tugas Selesai</h2>
+          <div id="completedTasks">
+            <div class="empty-state">
+              <i class="fas fa-check"></i>
+              <p>Tidak ada tugas yang telah selesai</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div>Total Tugas: <span id="totalTasks">0</span></div>
+        <div>Tugas Aktif: <span id="activeTasks">0</span></div>
+        <div>Tugas Selesai: <span id="completedCount">0</span></div>
+      </div>
+    </div>
+
+    <script>
+      let tasks = [];
+
+      function addTask() {
+        const activity = document.getElementById("activity").value;
+        const date = document.getElementById("date").value;
+        const priority = document.getElementById("priority").value;
+
+        if (!activity || !date) {
+          alert("Silakan isi semua kolom!");
+          return;
+        }
+
+        const task = {
+          id: Date.now(),
+          activity,
+          date,
+          priority,
+          completed: false,
+        };
+
+        tasks.push(task);
+        renderTasks();
+
+        // Reset input
+        document.getElementById("activity").value = "";
+        document.getElementById("date").value = "";
+        document.getElementById("priority").value = "medium";
+
+        // Set focus
+        document.getElementById("activity").focus();
+      }
+
+      function moveToCompleted(id) {
+        const taskIndex = tasks.findIndex((task) => task.id === id);
+        if (taskIndex !== -1) {
+          tasks[taskIndex].completed = true;
+          renderTasks();
+        }
+      }
+
+      function moveToPending(id) {
+        const taskIndex = tasks.findIndex((task) => task.id === id);
+        if (taskIndex !== -1) {
+          tasks[taskIndex].completed = false;
+          renderTasks();
+        }
+      }
+
+      function deleteTask(id) {
+        tasks = tasks.filter((task) => task.id !== id);
+        renderTasks();
+      }
+
+      function renderTasks() {
+        const pendingTasksElement = document.getElementById("pendingTasks");
+        const completedTasksElement = document.getElementById("completedTasks");
+
+        // Clear containers
+        pendingTasksElement.innerHTML = "";
+        completedTasksElement.innerHTML = "";
+
+        // Filter tasks
+        const pendingTasks = tasks.filter((task) => !task.completed);
+        const completedTasks = tasks.filter((task) => task.completed);
+
+        // Update stats
+        document.getElementById("totalTasks").textContent = tasks.length;
+        document.getElementById("activeTasks").textContent =
+          pendingTasks.length;
+        document.getElementById("completedCount").textContent =
+          completedTasks.length;
+
+        // Render pending tasks
+        if (pendingTasks.length === 0) {
+          pendingTasksElement.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-clipboard-list"></i>
+            <p>Tidak ada tugas yang sedang berjalan</p>
+          </div>
+        `;
+        } else {
+          pendingTasks.forEach((task) => {
+            const taskDiv = document.createElement("div");
+            taskDiv.classList.add("task");
+            taskDiv.innerHTML = `
+            <div class="task-title">
+              ${task.activity}
+              <span class="priority priority-${task.priority}">
+                ${
+                  task.priority === "high"
+                    ? "Tinggi"
+                    : task.priority === "medium"
+                    ? "Sedang"
+                    : "Rendah"
+                }
+              </span>
+            </div>
+            <div class="task-date">
+              <i class="far fa-calendar-alt"></i>
+              ${formatDate(task.date)}
+            </div>
+            <div class="task-actions">
+              <button class="complete-btn" onclick="moveToCompleted(${
+                task.id
+              })" title="Tandai Selesai">
+                <i class="fas fa-check-circle"></i>
+                Selesai
+              </button>
+              <button class="delete-btn" onclick="deleteTask(${
+                task.id
+              })" title="Hapus">
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </div>
+          `;
+            pendingTasksElement.appendChild(taskDiv);
+          });
+        }
+
+        // Render completed tasks
+        if (completedTasks.length === 0) {
+          completedTasksElement.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-check"></i>
+            <p>Tidak ada tugas yang telah selesai</p>
+          </div>
+        `;
+        } else {
+          completedTasks.forEach((task) => {
+            const taskDiv = document.createElement("div");
+            taskDiv.classList.add("task", "completed");
+            taskDiv.innerHTML = `
+            <div class="task-title">
+              ${task.activity}
+              <span class="priority priority-${task.priority}">
+                ${
+                  task.priority === "high"
+                    ? "Tinggi"
+                    : task.priority === "medium"
+                    ? "Sedang"
+                    : "Rendah"
+                }
+              </span>
+            </div>
+            <div class="task-date">
+              <i class="far fa-calendar-alt"></i>
+              ${formatDate(task.date)}
+            </div>
+            <div class="task-actions">
+              <button class="pending-btn" onclick="moveToPending(${
+                task.id
+              })" title="Kembalikan ke Tugas Aktif">
+                <i class="fas fa-undo"></i>
+                Kembalikan
+              </button>
+              <button class="delete-btn" onclick="deleteTask(${
+                task.id
+              })" title="Hapus">
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </div>
+          `;
+            completedTasksElement.appendChild(taskDiv);
+          });
+        }
+      }
+
+      function formatDate(dateString) {
+        const options = { year: "numeric", month: "long", day: "numeric" };
+        return new Date(dateString).toLocaleDateString("id-ID", options);
+      }
+
+      // Initialize with some sample tasks
+      window.onload = function () {
+        // Set today as default date
+        const today = new Date();
+        const formattedDate = today.toISOString().split("T")[0];
+        document.getElementById("date").value = formattedDate;
+
+        // Add sample tasks
+        tasks = [
+          {
+            id: 1,
+            activity: "Mengerjakan Project Akhir PWL",
+            date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+              .toISOString()
+              .split("T")[0],
+            priority: "high",
+            completed: false,
+          },
+          {
+            id: 2,
+            activity: "Membuat presentasi untuk meeting",
+            date: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000)
+              .toISOString()
+              .split("T")[0],
+            priority: "medium",
+            completed: false,
+          },
+          {
+            id: 3,
+            activity: "Membaca buku pemrograman web",
+            date: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)
+              .toISOString()
+              .split("T")[0],
+            priority: "low",
+            completed: true,
+          },
+        ];
+
+        renderTasks();
+      };
+    </script>
+  </body>
+</html>

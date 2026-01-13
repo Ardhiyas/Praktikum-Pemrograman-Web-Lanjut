@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>List Activity</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        background-color: #f0f0f0;
+        color: #333;
+      }
+
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+        background-color: white;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      h1 {
+        text-align: center;
+        color: #2c3e50;
+        border-bottom: 2px solid #3498db;
+        padding-bottom: 10px;
+      }
+
+      h3 {
+        margin-top: 20px;
+        color: #2c3e50;
+      }
+
+      .input-group {
+        margin-bottom: 15px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+      }
+
+      input[type="text"],
+      input[type="date"] {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+      }
+
+      button {
+        background-color: #3498db;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+
+      button:hover {
+        background-color: #2980b9;
+      }
+
+      .task-list {
+        margin-top: 20px;
+      }
+
+      .task {
+        background-color: #f9f9f9;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 10px;
+        margin-bottom: 10px;
+      }
+
+      .task-actions {
+        margin-top: 10px;
+      }
+
+      .task-actions button {
+        padding: 5px 10px;
+        margin-right: 5px;
+        font-size: 14px;
+      }
+
+      .completed .task-title {
+        text-decoration: line-through;
+        color: #7f8c8d;
+      }
+
+      hr {
+        border: 0;
+        height: 1px;
+        background: #ddd;
+        margin: 20px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>List Activity</h1>
+
+      <p>
+        Website ini dibuat dengan <b>HTML</b>, <i>CSS</i>, dan
+        <u>JavaScript</u> dasar.
+      </p>
+
+      <h3>Tambah Aktivitas Baru</h3>
+      <div class="input-group">
+        <label for="activity">Nama Aktivitas:</label>
+        <input type="text" id="activity" placeholder="Masukkan aktivitas" />
+      </div>
+
+      <div class="input-group">
+        <label for="date">Tanggal:</label>
+        <input type="date" id="date" />
+      </div>
+
+      <button onclick="addTask()">Tambah Aktivitas</button>
+
+      <hr />
+
+      <h3>Yang Harus Dilakukan</h3>
+      <div id="pendingTasks" class="task-list"></div>
+
+      <h3>Yang Sudah Dilakukan</h3>
+      <div id="completedTasks" class="task-list"></div>
+    </div>
+
+    <script>
+      function addTask() {
+        const activity = document.getElementById("activity").value;
+        const date = document.getElementById("date").value;
+
+        if (!activity || !date) {
+          alert("Silakan isi semua kolom!");
+          return;
+        }
+
+        const taskDiv = document.createElement("div");
+        taskDiv.classList.add("task");
+
+        taskDiv.innerHTML = `
+                <div class="task-title"><b>${activity}</b></div>
+                <div><i>${date}</i></div>
+                <div class="task-actions">
+                    <button onclick="markCompleted(this)">Selesai</button>
+                    <button onclick="deleteTask(this)" style="background-color:#e74c3c">Hapus</button>
+                </div>
+            `;
+
+        document.getElementById("pendingTasks").appendChild(taskDiv);
+
+        // Reset form
+        document.getElementById("activity").value = "";
+        document.getElementById("date").value = "";
+      }
+
+      function markCompleted(button) {
+        const taskDiv = button.closest(".task");
+        taskDiv.classList.add("completed");
+
+        // Ubah tombol
+        const actionsDiv = taskDiv.querySelector(".task-actions");
+        actionsDiv.innerHTML = `
+                <button onclick="markPending(this)" style="background-color:#f39c12">Belum Selesai</button>
+                <button onclick="deleteTask(this)" style="background-color:#e74c3c">Hapus</button>
+            `;
+
+        // Pindahkan ke completed
+        document.getElementById("completedTasks").appendChild(taskDiv);
+      }
+
+      function markPending(button) {
+        const taskDiv = button.closest(".task");
+        taskDiv.classList.remove("completed");
+
+        // Ubah tombol
+        const actionsDiv = taskDiv.querySelector(".task-actions");
+        actionsDiv.innerHTML = `
+                <button onclick="markCompleted(this)">Selesai</button>
+                <button onclick="deleteTask(this)" style="background-color:#e74c3c">Hapus</button>
+            `;
+
+        // Pindahkan ke pending
+        document.getElementById("pendingTasks").appendChild(taskDiv);
+      }
+
+      function deleteTask(button) {
+        if (confirm("Apakah Anda yakin ingin menghapus aktivitas ini?")) {
+          const taskDiv = button.closest(".task");
+          taskDiv.remove();
+        }
+      }
+    </script>
+  </body>
+</html>
